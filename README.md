@@ -40,7 +40,7 @@ For this branch, `g++` and `mingw32-make` should belong to the same MinGW instal
 1. Download this branch from GitHub, or clone it:
 
    ```powershell
-   git clone -b beginner https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
+   git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
    cd YOUR-REPOSITORY
    ```
 
