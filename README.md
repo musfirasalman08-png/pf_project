@@ -40,8 +40,8 @@ For this branch, `g++` and `mingw32-make` should belong to the same MinGW instal
 1. Download this branch from GitHub, or clone it:
 
    ```powershell
-   git clone https://github.com/YOUR-USERNAME/YOUR-REPOSITORY.git
-   cd YOUR-REPOSITORY
+   git clone https://github.com/musfirasalman08-png/pf_project.git
+   cd pf_project
    ```
 
 2. Open the folder in VS Code:
