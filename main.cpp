@@ -5,7 +5,7 @@
 #include <iostream>
 #include <optional>
 #include <string>
-
+using namespace std;
 // ============================================================
 //  GAME VALUES (table in Section 4 of the document)
 // ============================================================
@@ -113,20 +113,44 @@ void movePiece(int dRow, int dCol)
 // keep the copy only if it fits.
 void rotatePiece()
 {
-    // TODO (B)
+    char newShape[4][4];
+    for(int r=0 ; r<4 ; r++ ){
+        for(int c=0 ; c<4 ; c++){
+            newshape[r][c]=shape[3-c][r];
+        }
+    }
+    if(canPlace(newShape,pieceRow,pieceCol)){
+        for(int r=0 ; r<4 ; r++){
+            for(int c=0 ; c<4 ; c++){
+             shape[r][c]=newShape[r][c];
+            }
+        }
+    }
 }
 
 // Space: straight down as far as it can, locks at once.
 void hardDrop()
 {
-    // TODO (B)
+    while(canPlace(shape, peiceRow+1,pieceCol))
+    {
+        pieceRow++;
+    }
+    lockPiece();
 }
 
 // Copy the blocks into board (piece number + 1), call clearLines(),
 // update the level, then start the next piece.
 void lockPiece()
 {
-    // TODO (B)
+    for(int r=0 ; r<4 ; r++){
+        for(int c=0 ; c<4 ; c++){
+            if(shape[r][c]=='#')
+            board[pieceRow+r][pieceCol+c]=currentPiece+1;
+        }
+    }
+    clearLines();
+    level=START_LEVEL+linesCleared/LINES_PER_LEVEL;
+    spawnPiece();
 }
 
 // One row every getFallDelay() frames; when it cannot move down, lock it.
@@ -143,21 +167,6 @@ int getFallDelay()
 }
 int main()
 {
-    srand(time(0));                       // random numbers (document, 2.1)
-
-    // Window (document, 2.1)
-    sf::RenderWindow window(sf::VideoMode({520, 640}), "Tetris");
-    window.setFramerateLimit(60);         // keeps the game speed the same on every laptop
-
-    // TODO (A): loadPieces(); if it returns false show an error message
-
-    while (window.isOpen())               // the game loop: input, update, draw
-    {
-        handleInput(window);
-        updateGame();
-        drawGame(window);
-    }
-    return 0;
     spawnPiece();
     movePiece(0,-1);
     cout<<pieceCol;
