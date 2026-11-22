@@ -52,7 +52,8 @@ int  currentPiece = 0;    // number of the falling piece
 int  nextPiece = 0;       // shown in the side panel
 char shape[4][4];         // current shape (changes when it rotates)
 int  pieceRow = 0, pieceCol = 0;   // position of the 4 x 4 box on the board
-int  pressedKey = NO_KEY; // the key the player pressed
+int  pressedKey = NO_KEY;
+int frameCounter=0 ;// the key the player pressed
 // TODO (B): a frame counter for the falling speed
 // ############################################################
 // #                       OWNER B                            #
@@ -88,15 +89,24 @@ void spawnPiece()
             shape[r][c]=pieces[currentPiece][r][c];
         }
     }
-     pieceRow=0;
-     pieceCol=0;
-
+     pieceRow=START_ROW;
+     pieceCol=START_COL;
+     nextPiece=rand()%7;
+      frameCounter=0;
+     if(!canPlace(shape, pieceRow, pieceCol))
+        gameOver();
 }
 
 // Left/Right move one column, Down one row. If it does not fit, ignore the key.
 void movePiece(int dRow, int dCol)
 {
-    // TODO (B)
+   int newRow= pieceRow+dRow;
+   int newCol=pieceCol+dCol;
+   if(canPlace(shape,newRow,newCol))
+   {
+       pieceRow=newRow;
+       pieceCol=newCol;
+   }
 }
 
 // Up rotates clockwise: newShape[r][c] = shape[3 - c][r] into a copy first,
@@ -148,4 +158,7 @@ int main()
         drawGame(window);
     }
     return 0;
+    spawnPiece();
+    movePiece(0,-1);
+    cout<<pieceCol;
 }
