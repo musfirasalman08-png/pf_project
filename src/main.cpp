@@ -279,11 +279,48 @@ int getFallDelay()
 // not 0) disappears, every row above moves down, the top row becomes empty.
 // Check the same row again after removing one. Count the rows cleared and
 // give points: 1 row 100, 2 rows 300, 3 rows 500, 4 rows 800.
+    
 int clearLines()
 {
-    // TODO (C)
-    return 0;
+    int cleared = 0;
+
+    for (int r = ROWS - 1; r >= 0; r--)
+    {
+        bool full = true;
+
+        for (int c = 0; c < COLS; c++)
+            if (board[r][c] == 0)
+                full = false;
+
+        if (full)
+        {
+            cleared++;
+
+            for (int i = r; i > 0; i--)
+                for (int c = 0; c < COLS; c++)
+                    board[i][c] = board[i - 1][c];
+
+            for (int c = 0; c < COLS; c++)
+                board[0][c] = 0;
+
+            r++;
+        }
+    }
+
+    linesCleared += cleared;
+
+    if (cleared == 1) 
+    score += POINTS_1;
+    else if (cleared == 2) 
+    score += POINTS_2;
+    else if (cleared == 3)
+     score += POINTS_3;
+    else if (cleared == 4)
+     score += POINTS_4;
+
+    return cleared;
 }
+
 
 // Esc while playing: write savegame.txt.
 // Line 1: score, lines, level   Line 2: next piece (0 to 6)
