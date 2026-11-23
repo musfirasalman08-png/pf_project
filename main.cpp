@@ -156,7 +156,16 @@ void lockPiece()
 // One row every getFallDelay() frames; when it cannot move down, lock it.
 void updateFalling()
 {
-    // TODO (B)
+    frameCounter++;
+    if(frameCounter>=getFallDelay())
+    {
+       framCounter=0;
+       if(canPlace(shape,pieceRow+1,pieceCol))
+            pieceRow++;
+        else
+            lockPiece();
+
+    }
 }
 
 // Level goes up every 10 lines; 30, 25, 20 ... frames, never below 5.
