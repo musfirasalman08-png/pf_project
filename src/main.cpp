@@ -326,9 +326,26 @@ int clearLines()
 // Line 1: score, lines, level   Line 2: next piece (0 to 6)
 // Lines 3 to 22: the 20 board rows, 10 numbers each separated by spaces.
 // The falling piece is not saved.
+
 void saveGame()
 {
-    // TODO (C)
+    std::ofstream fout("savegame.txt");
+
+    if (!fout)
+        return;
+
+    fout << score << " " << linesCleared << " " << level << std::endl;
+    fout << nextPiece << std::endl;
+
+    for (int r = 0; r < ROWS; r++)
+    {
+        for (int c = 0; c < COLS; c++)
+            fout << board[r][c] << " ";
+
+        fout << std::endl;
+    }
+
+    fout.close();
 }
 
 // Continue: read savegame.txt back. Return false if there is no saved game.
