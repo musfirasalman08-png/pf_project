@@ -178,32 +178,85 @@ void gameOver()
 // Feature 1/3: the input step of the loop.
 void handleInput(sf::RenderWindow& window)
 {
-    // Reading keys (document, 2.1): check which key was pressed and save it
-    // in your own variable.
+    pressedKey = NO_KEY; //clear the old key first
     while (const std::optional event = window.pollEvent())
     {
         if (event->is<sf::Event::Closed>())
             window.close();
         else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
         {
-            if (key->code == sf::Keyboard::Key::Left)
-                pressedKey = LEFT;      // the key the player pressed
+            if (key->code == sf::Keyboard::Key::Left || key->code == sf::Keyboard::Key::A)
+                pressedKey = LEFT;
+            else if (key->code == sf::Keyboard::Key::Right || key->code == sf::Keyboard::Key::D)
+                pressedKey = RIGHT;
+            else if (key->code == sf::Keyboard::Key::Down || key->code == sf::Keyboard::Key::S)
+                pressedKey = DOWN;
+            else if (key->code == sf::Keyboard::Key::Up || key->code == sf::Keyboard::Key::W)
+                pressedKey = UP;
             else if (key->code == sf::Keyboard::Key::Space)
                 pressedKey = DROP;
-            // TODO (A): Right, Down, Up, A, D, S, W, Enter, Escape in the same way
+            else if (key->code == sf::Keyboard::Key::Enter)
+                pressedKey = ENTER;
+            else if (key->code == sf::Keyboard::Key::Escape)
+                pressedKey = ESCAPE;
         }
     }
+    switch (gameState)
+    {
+    case MENU:
+        if (pressedKey == UP && menuChoice > 0)
+            menuChoice--;
+        if (pressedKey == DOWN && menuChoice < 2)
+            menuChoice++;
+        if (pressedKey == ENTER)
+        {
+            if (menuChoice == 0)
+                startNewGame();
+            else if (menuChoice == 1)
+                continueGame();
+            else
+                window.close();
+        }
+        break;
 
-    // TODO (A): use switch (gameState); each state does its own work:
-    //   MENU: choose New Game / Continue / Exit, Enter selects
-    //   PLAYING: call B's movePiece / rotatePiece / hardDrop; Esc = saveGame and go to MENU
-    //   GAME_OVER: Enter goes back to the menu
+    case PLAYING:
+        if (pressedKey == LEFT)
+            movePiece(0, -1);
+        if (pressedKey == RIGHT)
+            movePiece(0, 1);
+        if (pressedKey == DOWN)
+            movePiece(1, 0);
+        if (pressedKey == UP)
+            rotatePiece();
+        if (pressedKey == DROP)
+            hardDrop();
+        if (pressedKey == ESCAPE)
+        {
+            saveGame();
+            gameState = MENU;
+        }
+        break;
+
+    case GAME_OVER:
+        if (pressedKey == ENTER)
+            gameState = MENU;
+        break;
+    }
 }
 
 // Feature 1: the update step of the loop.
 void updateGame()
 {
-    // TODO (A): switch (gameState); in PLAYING call updateFalling() (B)
+    switch (gameState)
+    {
+    case PLAYING:
+        updateFalling();
+        break;
+    case MENU:
+        break;
+    case GAME_OVER:
+        break;
+    }
 }
 
 // Feature 2: draw the board with two nested loops, using colors[board[r][c]].
