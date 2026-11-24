@@ -349,11 +349,30 @@ void saveGame()
 }
 
 // Continue: read savegame.txt back. Return false if there is no saved game.
+
 bool loadGame()
 {
-    // TODO (C)
-    return false;
+    std::ifstream fin("savegame.txt");
+
+    if (!fin)
+        return false;
+
+    if (!(fin >> score >> linesCleared >> level >> nextPiece))
+        return false;
+
+    for (int r = 0; r < ROWS; r++)
+    {
+        for (int c = 0; c < COLS; c++)
+        {
+            if (!(fin >> board[r][c]))
+                return false;
+        }
+    }
+
+    fin.close();
+    return true;
 }
+
 
 // When a game ends, empty savegame.txt (open it with ofstream and close it
 // straight away).
