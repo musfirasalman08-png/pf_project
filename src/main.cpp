@@ -106,31 +106,73 @@ void clearSaveFile();
 // If the file is missing, return false (the game must show an error message).
 bool loadPieces()
 {
-    // TODO (A)
-    return false;
+    ifstream fin("pieces.txt");
+    // File missing: return false so main() shows the error
+    if (!fin)
+        return false;
+    int count;
+    char ch;
+    fin >> count;                 // first line: number of pieces (7)
+    for (int p = 0; p < count; p++)         // each piece
+    {
+        for (int r = 0; r < 4; r++)         // each row
+        {
+            for (int c = 0; c < 4; c++)     // each column
+            {
+                fin >> ch;                  // reads # or .
+                pieces[p][r][c] = ch;
+            }
+        }
+    }
+    fin.close();
+    return true;                  // loaded successfully
 }
 
 // New Game: score 0, lines 0, level 1, empty board (Feature 7).
 void resetGame()
 {
-    // TODO (A)
+    score = 0;
+    lines = 0;
+    level = 1;
+    // empty the whole board
+    for (int r = 0; r < 20; r++)
+    {
+        for (int c = 0; c < 10; c++)
+        {
+            board[r][c] = 0;
+        }
+    }
 }
 
 void startNewGame()
 {
-    // TODO (A): resetGame, choose nextPiece, set gameState = PLAYING, spawnPiece
+    resetGame();                // fresh score, lines, level and empty board
+    nextPiece = rand() % 7;     // pick the next piece randomly
+    gameState = PLAYING;        // go from menu to the game
+    spawnPiece();               // start the first piece from the top
 }
 
 // Continue: loadGame(); if there is no saved game, show "No saved game" on the menu.
 void continueGame()
 {
-    // TODO (A)
+    noSavedGame = false;        // clear the old message
+
+    if (loadGame())             // reads savegame.txt: score, lines, level, next piece, board
+    {
+        gameState = PLAYING;    // carry on where the game stopped
+        spawnPiece();           // saved next piece falls from the top, a new next piece is chosen
+    }
+    else
+    {
+        noSavedGame = true;     // stay on the menu and show "No saved game"
+    }
 }
 
 // A new piece does not fit at the top -> GAME OVER screen (Feature 6/7).
 void gameOver()
 {
-    // TODO (A): gameState = GAME_OVER; empty the save file (clearSaveFile)
+    gameState = GAME_OVER;      // show the GAME OVER screen
+    clearSaveFile();            // empty savegame.txt so a finished game can't be continued
 }
 
 // Feature 1/3: the input step of the loop.
