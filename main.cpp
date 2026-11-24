@@ -159,7 +159,7 @@ void updateFalling()
     frameCounter++;
     if(frameCounter>=getFallDelay())
     {
-       framCounter=0;
+       frameCounter=0;
        if(canPlace(shape,pieceRow+1,pieceCol))
             pieceRow++;
         else
@@ -171,7 +171,9 @@ void updateFalling()
 // Level goes up every 10 lines; 30, 25, 20 ... frames, never below 5.
 int getFallDelay()
 {
-    // TODO (B)
+    int delay =START_FALL_DELAY - (level-START_LEVEL)*FALL_STEP;
+     if(delay < MIN_FALL_DELAY)
+        delay = MIN_FALL_DELAY;
     return START_FALL_DELAY;
 }
 int main()
