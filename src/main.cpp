@@ -263,16 +263,38 @@ void updateGame()
 // Needs a visible grid and border.
 void drawBoard(sf::RenderWindow& window)
 {
-    // Pattern from the document (2.1). Make one square before the loop,
-    // then colour, move and draw it for every cell:
-    //
-    //   sf::RectangleShape block({CELL - 2, CELL - 2});   // smaller, so the grid shows
-    //   // for the cell at row r and column c of the board:
-    //   block.setFillColor(colors[board[r][c]]);
-    //   block.setPosition({BOARD_X + c * CELL + 1, BOARD_Y + r * CELL + 1});
-    //   window.draw(block);
-
-    // TODO (A): the two nested loops, the border, and the falling piece
+    sf::RectangleShape block({ CELL - 2, CELL - 2 });
+    // draw every cell of the board
+    for (int r = 0; r < 20; r++)
+    {
+        for (int c = 0; c < 10; c++)
+        {
+            block.setFillColor(colors[board[r][c]]);
+            block.setPosition({ BOARD_X + c * CELL + 1, BOARD_Y + r * CELL + 1 });
+            window.draw(block);
+        }
+    }
+    // draw the falling piece
+    block.setFillColor(colors[currentPiece + 1]);
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            if (shape[r][c] == '#')
+            {
+                block.setPosition({ BOARD_X + (pieceCol + c) * CELL + 1,
+                                   BOARD_Y + (pieceRow + r) * CELL + 1 });
+                window.draw(block);
+            }
+        }
+    }
+    // draw the border
+    sf::RectangleShape border({ 10 * CELL, 20 * CELL });
+    border.setPosition({ BOARD_X, BOARD_Y });
+    border.setFillColor(sf::Color::Transparent);
+    border.setOutlineColor(sf::Color::White);
+    border.setOutlineThickness(2.f);
+    window.draw(border);
 }
 
 // Feature 6: score, lines, level and the next piece.
