@@ -300,8 +300,32 @@ void drawBoard(sf::RenderWindow& window)
 // Feature 6: score, lines, level and the next piece.
 void drawSidePanel(sf::RenderWindow& window)
 {
-    // TODO (A): the side panel is on the right of the board
-    // (showing text needs an SFML font - see the SFML documentation)
+    // load the font only once, not every frame
+    static sf::Font font;
+    static bool fontLoaded = false;
+    if (!fontLoaded)
+    {
+        font.openFromFile("C:/Windows/Fonts/arial.ttf");
+        fontLoaded = true;
+    }
+    sf::Text text(font, "", 24);
+    text.setFillColor(sf::Color::White);
+
+    text.setString("Score: " + std::to_string(score));
+    text.setPosition({ 340.f, 40.f });
+    window.draw(text);
+
+    text.setString("Lines: " + std::to_string(lines));
+    text.setPosition({ 340.f, 90.f });
+    window.draw(text);
+
+    text.setString("Level: " + std::to_string(level));
+    text.setPosition({ 340.f, 140.f });
+    window.draw(text);
+
+    text.setString("Next:");
+    text.setPosition({ 340.f, 220.f });
+    window.draw(text);
 }
 
 void drawNextPiece(sf::RenderWindow& window)
