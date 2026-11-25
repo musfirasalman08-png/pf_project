@@ -330,12 +330,56 @@ void drawSidePanel(sf::RenderWindow& window)
 
 void drawNextPiece(sf::RenderWindow& window)
 {
-    // TODO (A): draw pieces[nextPiece] in the side panel
+    sf::RectangleShape block({ CELL - 2, CELL - 2 });
+    block.setFillColor(colors[nextPiece + 1]);
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            if (pieces[nextPiece][r][c] == '#')
+            {
+                block.setPosition({ 340.f + c * CELL, 260.f + r * CELL });
+                window.draw(block);
+            }
+        }
+    }
 }
 
 void drawMenu(sf::RenderWindow& window)
 {
-    // TODO (A): three options in this order: New Game, Continue, Exit
+    static sf::Font font;
+    static bool fontLoaded = false;
+    if (!fontLoaded)
+    {
+        font.openFromFile("C:/Windows/Fonts/arial.ttf");
+        fontLoaded = true;
+    }
+    sf::Text text(font, "TETRIS", 48);
+    text.setFillColor(sf::Color::Cyan);
+    text.setPosition({ 170.f, 100.f });
+    window.draw(text);
+
+    std::string options[3] = { "New Game", "Continue", "Exit" };
+    text.setCharacterSize(32);
+    for (int i = 0; i < 3; i++)
+    {
+        if (i == menuChoice)
+            text.setFillColor(sf::Color::Yellow);
+        else
+            text.setFillColor(sf::Color::White);
+
+        text.setString(options[i]);
+        text.setPosition({ 190.f, 250.f + i * 60.f });
+        window.draw(text);
+    }
+    if (noSavedGame)
+    {
+        text.setCharacterSize(24);
+        text.setFillColor(sf::Color::Red);
+        text.setString("No saved game");
+        text.setPosition({ 190.f, 450.f });
+        window.draw(text);
+    }
 }
 
 // Shows "GAME OVER", the final score and "Press Enter".
