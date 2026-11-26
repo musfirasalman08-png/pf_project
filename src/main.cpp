@@ -378,7 +378,8 @@ bool loadGame()
 // straight away).
 void clearSaveFile()
 {
-    // TODO (C)
+    std::ofstream fout("savegame.txt");
+    fout.close();
 }
 
 // ############################################################
