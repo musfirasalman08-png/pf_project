@@ -385,7 +385,29 @@ void drawMenu(sf::RenderWindow& window)
 // Shows "GAME OVER", the final score and "Press Enter".
 void drawGameOver(sf::RenderWindow& window)
 {
-    // TODO (A)
+    static sf::Font font;
+    static bool fontLoaded = false;
+    if (!fontLoaded)
+    {
+        font.openFromFile("C:/Windows/Fonts/arial.ttf");
+        fontLoaded = true;
+    }
+    sf::Text text(font, "GAME OVER", 48);
+    text.setFillColor(sf::Color::Red);
+    text.setPosition({ 110.f, 200.f });
+    window.draw(text);
+
+    text.setString("Final Score: " + std::to_string(score));
+    text.setCharacterSize(28);
+    text.setFillColor(sf::Color::White);
+    text.setPosition({ 130.f, 290.f });
+    window.draw(text);
+
+    text.setString("Press Enter");
+    text.setCharacterSize(24);
+    text.setFillColor(sf::Color::Yellow);
+    text.setPosition({ 175.f, 360.f });
+    window.draw(text);
 }
 
 // Feature 1: the draw step of the loop.
@@ -393,7 +415,20 @@ void drawGame(sf::RenderWindow& window)
 {
     // Basic SFML rendering only; Owner A will add the board, menu and other screens.
     window.clear(sf::Color(25, 25, 45));
-    // TODO (A): switch (gameState) and draw the appropriate screen.
+    switch (gameState)
+    {
+    case MENU:
+        drawMenu(window);
+        break;
+    case PLAYING:
+        drawBoard(window);
+        drawSidePanel(window);
+        drawNextPiece(window);
+        break;
+    case GAME_OVER:
+        drawGameOver(window);
+        break;
+    }
     window.display();
 }
 
