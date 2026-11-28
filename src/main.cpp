@@ -34,7 +34,9 @@ const int LINES_PER_LEVEL = 10;           // level goes up every 10 lines
 const int MENU = 0, PLAYING = 1, GAME_OVER = 2;
 
 // Key names used in handleInput (document: "pressedKey = LEFT", "pressedKey = DROP")
-const int NO_KEY = 0, LEFT = 1, DROP = 2;
+const int NO_KEY = 0, LEFT = 1, DROP = 2,
+          RIGHT = 3, DOWN = 4, UP = 5,
+          ENTER = 6, ESCAPE = 7;
 // TODO (A): add RIGHT, DOWN, ROTATE, ENTER, ESCAPE ... for the other keys
 
 // Colours: one for every number that can be in the board (document, 2.1)
@@ -61,6 +63,8 @@ int  nextPiece = 0;       // shown in the side panel
 char shape[4][4];         // current shape (changes when it rotates)
 int  pieceRow = 0, pieceCol = 0;   // position of the 4 x 4 box on the board
 int  pressedKey = NO_KEY; // the key the player pressed
+int menuChoice = 0;
+bool noSavedGame = false;
 // TODO (B): a frame counter for the falling speed
 
 // ============================================================
@@ -106,101 +110,309 @@ void clearSaveFile();
 // If the file is missing, return false (the game must show an error message).
 bool loadPieces()
 {
-    // TODO (A)
-    return false;
+    std::ifstream fin("pieces.txt");
+    // File missing: return false so main() shows the error
+    if (!fin)
+        return false;
+    int count;
+    char ch;
+    fin >> count;                 // first line: number of pieces (7)
+    for (int p = 0; p < count; p++)         // each piece
+    {
+        for (int r = 0; r < 4; r++)         // each row
+        {
+            for (int c = 0; c < 4; c++)     // each column
+            {
+                fin >> ch;                  // reads # or .
+                pieces[p][r][c] = ch;
+            }
+        }
+    }
+    fin.close();
+    return true;                  // loaded successfully
 }
 
 // New Game: score 0, lines 0, level 1, empty board (Feature 7).
 void resetGame()
 {
-    // TODO (A)
+    score = 0;
+    linesCleared = 0;
+    level = 1;
+    // empty the whole board
+    for (int r = 0; r < 20; r++)
+    {
+        for (int c = 0; c < 10; c++)
+        {
+            board[r][c] = 0;
+        }
+    }
 }
 
 void startNewGame()
 {
-    // TODO (A): resetGame, choose nextPiece, set gameState = PLAYING, spawnPiece
+    noSavedGame = false;
+    resetGame();                // fresh score, lines, level and empty board
+    nextPiece = rand() % 7;     // pick the next piece randomly
+    gameState = PLAYING;        // go from menu to the game
+    spawnPiece();               // start the first piece from the top
 }
 
 // Continue: loadGame(); if there is no saved game, show "No saved game" on the menu.
 void continueGame()
 {
-    // TODO (A)
+    noSavedGame = false;        // clear the old message
+
+    if (loadGame())             // reads savegame.txt: score, lines, level, next piece, board
+    {
+        gameState = PLAYING;    // carry on where the game stopped
+        spawnPiece();           // saved next piece falls from the top, a new next piece is chosen
+    }
+    else
+    {
+        noSavedGame = true;     // stay on the menu and show "No saved game"
+    }
 }
 
 // A new piece does not fit at the top -> GAME OVER screen (Feature 6/7).
 void gameOver()
 {
-    // TODO (A): gameState = GAME_OVER; empty the save file (clearSaveFile)
+    gameState = GAME_OVER;      // show the GAME OVER screen
+    clearSaveFile();            // empty savegame.txt so a finished game can't be continued
 }
 
 // Feature 1/3: the input step of the loop.
 void handleInput(sf::RenderWindow& window)
 {
-    // Reading keys (document, 2.1): check which key was pressed and save it
-    // in your own variable.
+    pressedKey = NO_KEY; //clear the old key first
     while (const std::optional event = window.pollEvent())
     {
         if (event->is<sf::Event::Closed>())
             window.close();
         else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
         {
-            if (key->code == sf::Keyboard::Key::Left)
-                pressedKey = LEFT;      // the key the player pressed
+            if (key->code == sf::Keyboard::Key::Left || key->code == sf::Keyboard::Key::A)
+                pressedKey = LEFT;
+            else if (key->code == sf::Keyboard::Key::Right || key->code == sf::Keyboard::Key::D)
+                pressedKey = RIGHT;
+            else if (key->code == sf::Keyboard::Key::Down || key->code == sf::Keyboard::Key::S)
+                pressedKey = DOWN;
+            else if (key->code == sf::Keyboard::Key::Up || key->code == sf::Keyboard::Key::W)
+                pressedKey = UP;
             else if (key->code == sf::Keyboard::Key::Space)
                 pressedKey = DROP;
-            // TODO (A): Right, Down, Up, A, D, S, W, Enter, Escape in the same way
+            else if (key->code == sf::Keyboard::Key::Enter)
+                pressedKey = ENTER;
+            else if (key->code == sf::Keyboard::Key::Escape)
+                pressedKey = ESCAPE;
         }
     }
+    switch (gameState)
+    {
+    case MENU:
+        if (pressedKey == UP && menuChoice > 0)
+            menuChoice--;
+        if (pressedKey == DOWN && menuChoice < 2)
+            menuChoice++;
+        if (pressedKey == ENTER)
+        {
+            if (menuChoice == 0)
+                startNewGame();
+            else if (menuChoice == 1)
+                continueGame();
+            else
+                window.close();
+        }
+        break;
 
-    // TODO (A): use switch (gameState); each state does its own work:
-    //   MENU: choose New Game / Continue / Exit, Enter selects
-    //   PLAYING: call B's movePiece / rotatePiece / hardDrop; Esc = saveGame and go to MENU
-    //   GAME_OVER: Enter goes back to the menu
+    case PLAYING:
+        if (pressedKey == LEFT)
+            movePiece(0, -1);
+        if (pressedKey == RIGHT)
+            movePiece(0, 1);
+        if (pressedKey == DOWN)
+            movePiece(1, 0);
+        if (pressedKey == UP)
+            rotatePiece();
+        if (pressedKey == DROP)
+            hardDrop();
+        if (pressedKey == ESCAPE)
+        {
+            saveGame();
+            gameState = MENU;
+        }
+        break;
+
+    case GAME_OVER:
+        if (pressedKey == ENTER)
+            gameState = MENU;
+        break;
+    }
 }
 
 // Feature 1: the update step of the loop.
 void updateGame()
 {
-    // TODO (A): switch (gameState); in PLAYING call updateFalling() (B)
+    switch (gameState)
+    {
+    case PLAYING:
+        updateFalling();
+        break;
+    case MENU:
+        break;
+    case GAME_OVER:
+        break;
+    }
 }
 
 // Feature 2: draw the board with two nested loops, using colors[board[r][c]].
 // Needs a visible grid and border.
 void drawBoard(sf::RenderWindow& window)
 {
-    // Pattern from the document (2.1). Make one square before the loop,
-    // then colour, move and draw it for every cell:
-    //
-    //   sf::RectangleShape block({CELL - 2, CELL - 2});   // smaller, so the grid shows
-    //   // for the cell at row r and column c of the board:
-    //   block.setFillColor(colors[board[r][c]]);
-    //   block.setPosition({BOARD_X + c * CELL + 1, BOARD_Y + r * CELL + 1});
-    //   window.draw(block);
-
-    // TODO (A): the two nested loops, the border, and the falling piece
+    sf::RectangleShape block({ CELL - 2, CELL - 2 });
+    // draw every cell of the board
+    for (int r = 0; r < 20; r++)
+    {
+        for (int c = 0; c < 10; c++)
+        {
+            block.setFillColor(colors[board[r][c]]);
+            block.setPosition({ BOARD_X + c * CELL + 1, BOARD_Y + r * CELL + 1 });
+            window.draw(block);
+        }
+    }
+    // draw the falling piece
+    block.setFillColor(colors[currentPiece + 1]);
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            if (shape[r][c] == '#')
+            {
+                block.setPosition({ BOARD_X + (pieceCol + c) * CELL + 1,
+                                   BOARD_Y + (pieceRow + r) * CELL + 1 });
+                window.draw(block);
+            }
+        }
+    }
+    // draw the border
+    sf::RectangleShape border({ 10 * CELL, 20 * CELL });
+    border.setPosition({ BOARD_X, BOARD_Y });
+    border.setFillColor(sf::Color::Transparent);
+    border.setOutlineColor(sf::Color::White);
+    border.setOutlineThickness(2.f);
+    window.draw(border);
 }
 
 // Feature 6: score, lines, level and the next piece.
 void drawSidePanel(sf::RenderWindow& window)
 {
-    // TODO (A): the side panel is on the right of the board
-    // (showing text needs an SFML font - see the SFML documentation)
+    // load the font only once, not every frame
+    static sf::Font font;
+    static bool fontLoaded = false;
+    if (!fontLoaded)
+    {
+        font.openFromFile("C:/Windows/Fonts/arial.ttf");
+        fontLoaded = true;
+    }
+    sf::Text text(font, "", 24);
+    text.setFillColor(sf::Color::White);
+
+    text.setString("Score: " + std::to_string(score));
+    text.setPosition({ 340.f, 40.f });
+    window.draw(text);
+
+    text.setString("Lines: " + std::to_string(linesCleared));
+    text.setPosition({ 340.f, 90.f });
+    window.draw(text);
+
+    text.setString("Level: " + std::to_string(level));
+    text.setPosition({ 340.f, 140.f });
+    window.draw(text);
+
+    text.setString("Next:");
+    text.setPosition({ 340.f, 220.f });
+    window.draw(text);
 }
 
 void drawNextPiece(sf::RenderWindow& window)
 {
-    // TODO (A): draw pieces[nextPiece] in the side panel
+    sf::RectangleShape block({ CELL - 2, CELL - 2 });
+    block.setFillColor(colors[nextPiece + 1]);
+    for (int r = 0; r < 4; r++)
+    {
+        for (int c = 0; c < 4; c++)
+        {
+            if (pieces[nextPiece][r][c] == '#')
+            {
+                block.setPosition({ 340.f + c * CELL, 260.f + r * CELL });
+                window.draw(block);
+            }
+        }
+    }
 }
 
 void drawMenu(sf::RenderWindow& window)
 {
-    // TODO (A): three options in this order: New Game, Continue, Exit
+    static sf::Font font;
+    static bool fontLoaded = false;
+    if (!fontLoaded)
+    {
+        font.openFromFile("C:/Windows/Fonts/arial.ttf");
+        fontLoaded = true;
+    }
+    sf::Text text(font, "TETRIS", 48);
+    text.setFillColor(sf::Color::Cyan);
+    text.setPosition({ 170.f, 100.f });
+    window.draw(text);
+
+    std::string options[3] = { "New Game", "Continue", "Exit" };
+    text.setCharacterSize(32);
+    for (int i = 0; i < 3; i++)
+    {
+        if (i == menuChoice)
+            text.setFillColor(sf::Color::Yellow);
+        else
+            text.setFillColor(sf::Color::White);
+
+        text.setString(options[i]);
+        text.setPosition({ 190.f, 250.f + i * 60.f });
+        window.draw(text);
+    }
+    if (noSavedGame)
+    {
+        text.setCharacterSize(24);
+        text.setFillColor(sf::Color::Red);
+        text.setString("No saved game");
+        text.setPosition({ 190.f, 450.f });
+        window.draw(text);
+    }
 }
 
 // Shows "GAME OVER", the final score and "Press Enter".
 void drawGameOver(sf::RenderWindow& window)
 {
-    // TODO (A)
+    static sf::Font font;
+    static bool fontLoaded = false;
+    if (!fontLoaded)
+    {
+        font.openFromFile("C:/Windows/Fonts/arial.ttf");
+        fontLoaded = true;
+    }
+    sf::Text text(font, "GAME OVER", 48);
+    text.setFillColor(sf::Color::Red);
+    text.setPosition({ 110.f, 200.f });
+    window.draw(text);
+
+    text.setString("Final Score: " + std::to_string(score));
+    text.setCharacterSize(28);
+    text.setFillColor(sf::Color::White);
+    text.setPosition({ 130.f, 290.f });
+    window.draw(text);
+
+    text.setString("Press Enter");
+    text.setCharacterSize(24);
+    text.setFillColor(sf::Color::Yellow);
+    text.setPosition({ 175.f, 360.f });
+    window.draw(text);
 }
 
 // Feature 1: the draw step of the loop.
@@ -208,7 +420,20 @@ void drawGame(sf::RenderWindow& window)
 {
     // Basic SFML rendering only; Owner A will add the board, menu and other screens.
     window.clear(sf::Color(25, 25, 45));
-    // TODO (A): switch (gameState) and draw the appropriate screen.
+    switch (gameState)
+    {
+    case MENU:
+        drawMenu(window);
+        break;
+    case PLAYING:
+        drawBoard(window);
+        drawSidePanel(window);
+        drawNextPiece(window);
+        break;
+    case GAME_OVER:
+        drawGameOver(window);
+        break;
+    }
     window.display();
 }
 
@@ -320,7 +545,11 @@ int main()
     sf::RenderWindow window(sf::VideoMode({520, 640}), "Tetris");
     window.setFramerateLimit(60);         // keeps the game speed the same on every laptop
 
-    // TODO (A): loadPieces(); if it returns false show an error message
+    if (!loadPieces())
+{
+    std::cout << "Error: Cannot load pieces.txt";
+    return 1;
+}
 
     while (window.isOpen())               // the game loop: input, update, draw
     {
