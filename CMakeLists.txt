@@ -62,3 +62,9 @@ if(WIN32 AND BUILD_SHARED_LIBS)
         VERBATIM
     )
 endif()
+# Automatically copy Tetris pieces file
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/pieces.txt"
+    "${CMAKE_RUNTIME_OUTPUT_DIRECTORY}/pieces.txt"
+    COPYONLY
+)
