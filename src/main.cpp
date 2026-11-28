@@ -50,8 +50,8 @@ bool canPlace(char testShape[4][4], int row, int col)
             if(testShape[r][c]=='#'){
                 int boardrow=row+r;
                 int boardcol=col+c;
-                if(boardcol<0 || boardcol>= COLS || boardrow >= ROWS)
-                    return false;
+                if(boardcol < 0 || boardcol >= COLS || boardrow < 0 || boardrow >= ROWS)
+                  return false;
                 if(board[boardrow][boardcol]!=0)
                     return false;
             }
@@ -95,7 +95,7 @@ void rotatePiece()
     char newShape[4][4];
     for(int r=0 ; r<4 ; r++ ){
         for(int c=0 ; c<4 ; c++){
-            newshape[r][c]=shape[3-c][r];
+            newShape[r][c] = shape[3-c][r];
         }
     }
     if(canPlace(newShape,pieceRow,pieceCol)){
@@ -110,7 +110,7 @@ void rotatePiece()
 
 void hardDrop()
 {
-    while(canPlace(shape, peiceRow+1,pieceCol))
+    while(canPlace(shape, pieceRow+1, pieceCol))
     {
         pieceRow++;
     }
@@ -149,7 +149,7 @@ int getFallDelay()
     int delay =START_FALL_DELAY - (level-START_LEVEL)*FALL_STEP;
      if(delay < MIN_FALL_DELAY)
         delay = MIN_FALL_DELAY;
-    return START_FALL_DELAY;
+    return delay;
 }
 int main()
 {
