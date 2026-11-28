@@ -1,3 +1,11 @@
+// main.cpp - Tetris (PF Semester Project) - TEAM STARTER
+// Only the things that are written in the project document are coded here
+// (game values, the SFML patterns of section 2.1, the names of the variables
+// and functions). Everything else is a TODO.
+//
+// OWNER A: window and loop, pieces.txt and board, side panel, menu/states, repo
+// OWNER B: canPlace, move, rotate, spawn, fall, lock, hard drop, levels
+// OWNER C: clear lines, save/continue, code quality
 #include <SFML/Graphics.hpp>
 #include <cstdlib>
 #include <ctime>
@@ -5,44 +13,217 @@
 #include <iostream>
 #include <optional>
 #include <string>
-using namespace std;
-const float CELL = 30.f;
-const float BOARD_X = 20.f, BOARD_Y = 20.f;
-const int ROWS = 20;
+
+// ============================================================
+//  GAME VALUES (table in Section 4 of the document)
+// ============================================================
+const float CELL = 30.f;                  // one cell is 30 x 30 pixels
+const float BOARD_X = 20.f, BOARD_Y = 20.f; // top-left corner of the board
+const int ROWS = 20;                      // board size: 10 columns x 20 rows
 const int COLS = 10;
-const int START_ROW = 0;
+const int START_ROW = 0;                  // new piece starts at row 0, column 3
 const int START_COL = 3;
 const int POINTS_1 = 100, POINTS_2 = 300, POINTS_3 = 500, POINTS_4 = 800;
-const int START_FALL_DELAY = 30;
-const int FALL_STEP = 5;
-const int MIN_FALL_DELAY = 5;
+const int START_FALL_DELAY = 30;          // 1 row every 30 frames on level 1
+const int FALL_STEP = 5;                  // each new level is 5 frames faster
+const int MIN_FALL_DELAY = 5;             // never faster than 5
 const int START_LEVEL = 1;
-const int LINES_PER_LEVEL = 10;
+const int LINES_PER_LEVEL = 10;           // level goes up every 10 lines
+
+// Game states (Feature 7)
 const int MENU = 0, PLAYING = 1, GAME_OVER = 2;
-const int NO_KEY = 0, LEFT = 1, DROP = 2;
 
-sf::Color colors[8] = { sf::Color(25, 25, 45),
-                        sf::Color::Cyan,
-                        sf::Color::Yellow,
-                        sf::Color(170, 90, 255),
-                        sf::Color::Green,
-                        sf::Color::Red,
-                        sf::Color::Blue,
-                        sf::Color(255, 150, 0) };
+// Key names used in handleInput (document: "pressedKey = LEFT", "pressedKey = DROP")
+const int NO_KEY = 0, LEFT = 1, DROP = 2,
+          RIGHT = 3, DOWN = 4, UP = 5,
+          ENTER = 6, ESCAPE = 7;
+// TODO (A): add RIGHT, DOWN, ROTATE, ENTER, ESCAPE ... for the other keys
 
+// Colours: one for every number that can be in the board (document, 2.1)
+sf::Color colors[8] = { sf::Color(25, 25, 45), // 0: empty cell
+                        sf::Color::Cyan,       // 1: I
+                        sf::Color::Yellow,     // 2: O
+                        sf::Color(170, 90, 255), // 3: T (purple)
+                        sf::Color::Green,      // 4: S
+                        sf::Color::Red,        // 5: Z
+                        sf::Color::Blue,       // 6: J
+                        sf::Color(255, 150, 0) }; // 7: L (orange)
 
-char pieces[7][4][4];
-int  board[20][10];
+// ============================================================
+//  SHARED GAME DATA (names from the document)
+// ============================================================
+char pieces[7][4][4];     // the 7 pieces from pieces.txt ('#' block, '.' empty)
+int  board[20][10];       // 0 = empty, 1 to 7 = piece number + 1
+
 int  gameState = MENU;
 int  score = 0, linesCleared = 0, level = START_LEVEL;
 
-int  currentPiece = 0;
-int  nextPiece = 0;
-char shape[4][4];
-int  pieceRow = 0, pieceCol = 0;
-int  pressedKey = NO_KEY;
-int frameCounter=0 ;
+int  currentPiece = 0;    // number of the falling piece
+int  nextPiece = 0;       // shown in the side panel
+char shape[4][4];         // current shape (changes when it rotates)
+int  pieceRow = 0, pieceCol = 0;   // position of the 4 x 4 box on the board
+int  pressedKey = NO_KEY; // the key the player pressed
+int menuChoice = 0;
+bool noSavedGame = false;
+// TODO (B): a frame counter for the falling speed
 
+// ============================================================
+//  FUNCTION LIST
+// ============================================================
+// Owner A
+bool loadPieces();
+void resetGame();
+void startNewGame();
+void continueGame();
+void gameOver();
+void handleInput(sf::RenderWindow& window);
+void updateGame();
+void drawGame(sf::RenderWindow& window);
+void drawBoard(sf::RenderWindow& window);
+void drawSidePanel(sf::RenderWindow& window);
+void drawNextPiece(sf::RenderWindow& window);
+void drawMenu(sf::RenderWindow& window);
+void drawGameOver(sf::RenderWindow& window);
+// Owner B
+bool canPlace(char testShape[4][4], int row, int col);
+void spawnPiece();
+void movePiece(int dRow, int dCol);
+void rotatePiece();
+void hardDrop();
+void lockPiece();
+void updateFalling();
+int  getFallDelay();
+// Owner C
+int  clearLines();
+void saveGame();
+bool loadGame();
+void clearSaveFile();
+
+// ############################################################
+// #                       OWNER A                            #
+// ############################################################
+
+// Feature 2: read pieces.txt into pieces[7][4][4].
+// Document: first line = number of pieces (7), then every piece as 4 lines of
+// 4 characters. Read the number first, then every character with fin >> ch
+// inside three nested loops: piece, row and column.
+// If the file is missing, return false (the game must show an error message).
+bool loadPieces()
+{
+    // TODO (A)
+    return false;
+}
+
+// New Game: score 0, lines 0, level 1, empty board (Feature 7).
+void resetGame()
+{
+    // TODO (A)
+}
+
+void startNewGame()
+{
+    // TODO (A): resetGame, choose nextPiece, set gameState = PLAYING, spawnPiece
+}
+
+// Continue: loadGame(); if there is no saved game, show "No saved game" on the menu.
+void continueGame()
+{
+    // TODO (A)
+}
+
+// A new piece does not fit at the top -> GAME OVER screen (Feature 6/7).
+void gameOver()
+{
+    // TODO (A): gameState = GAME_OVER; empty the save file (clearSaveFile)
+}
+
+// Feature 1/3: the input step of the loop.
+void handleInput(sf::RenderWindow& window)
+{
+    // Reading keys (document, 2.1): check which key was pressed and save it
+    // in your own variable.
+    while (const std::optional event = window.pollEvent())
+    {
+        if (event->is<sf::Event::Closed>())
+            window.close();
+        else if (const auto* key = event->getIf<sf::Event::KeyPressed>())
+        {
+            if (key->code == sf::Keyboard::Key::Left)
+                pressedKey = LEFT;      // the key the player pressed
+            else if (key->code == sf::Keyboard::Key::Space)
+                pressedKey = DROP;
+            // TODO (A): Right, Down, Up, A, D, S, W, Enter, Escape in the same way
+        }
+    }
+
+    // TODO (A): use switch (gameState); each state does its own work:
+    //   MENU: choose New Game / Continue / Exit, Enter selects
+    //   PLAYING: call B's movePiece / rotatePiece / hardDrop; Esc = saveGame and go to MENU
+    //   GAME_OVER: Enter goes back to the menu
+}
+
+// Feature 1: the update step of the loop.
+void updateGame()
+{
+    // TODO (A): switch (gameState); in PLAYING call updateFalling() (B)
+}
+
+// Feature 2: draw the board with two nested loops, using colors[board[r][c]].
+// Needs a visible grid and border.
+void drawBoard(sf::RenderWindow& window)
+{
+    // Pattern from the document (2.1). Make one square before the loop,
+    // then colour, move and draw it for every cell:
+    //
+    //   sf::RectangleShape block({CELL - 2, CELL - 2});   // smaller, so the grid shows
+    //   // for the cell at row r and column c of the board:
+    //   block.setFillColor(colors[board[r][c]]);
+    //   block.setPosition({BOARD_X + c * CELL + 1, BOARD_Y + r * CELL + 1});
+    //   window.draw(block);
+
+    // TODO (A): the two nested loops, the border, and the falling piece
+}
+
+// Feature 6: score, lines, level and the next piece.
+void drawSidePanel(sf::RenderWindow& window)
+{
+    // TODO (A): the side panel is on the right of the board
+    // (showing text needs an SFML font - see the SFML documentation)
+}
+
+void drawNextPiece(sf::RenderWindow& window)
+{
+    // TODO (A): draw pieces[nextPiece] in the side panel
+}
+
+void drawMenu(sf::RenderWindow& window)
+{
+    // TODO (A): three options in this order: New Game, Continue, Exit
+}
+
+// Shows "GAME OVER", the final score and "Press Enter".
+void drawGameOver(sf::RenderWindow& window)
+{
+    // TODO (A)
+}
+
+// Feature 1: the draw step of the loop.
+void drawGame(sf::RenderWindow& window)
+{
+    // Basic SFML rendering only; Owner A will add the board, menu and other screens.
+    window.clear(sf::Color(25, 25, 45));
+    // TODO (A): switch (gameState) and draw the appropriate screen.
+    window.display();
+}
+
+
+// ############################################################
+// #                       OWNER B                            #
+// ############################################################
+
+// Check every '#' cell of the 4 x 4 box: boardRow = row + r, boardCol = col + c.
+// It does NOT fit if boardCol < 0 or >= 10, boardRow >= 20,
+// or board[boardRow][boardCol] != 0. ('.' cells may stick out.)
 bool canPlace(char testShape[4][4], int row, int col)
 {
     for(int r=0 ; r<4 ; r++){
@@ -50,8 +231,8 @@ bool canPlace(char testShape[4][4], int row, int col)
             if(testShape[r][c]=='#'){
                 int boardrow=row+r;
                 int boardcol=col+c;
-                if(boardcol<0 || boardcol>= COLS || boardrow >= ROWS)
-                    return false;
+                if(boardcol < 0 || boardcol >= COLS || boardrow < 0 || boardrow >= ROWS)
+                  return false;
                 if(board[boardrow][boardcol]!=0)
                     return false;
             }
@@ -95,7 +276,7 @@ void rotatePiece()
     char newShape[4][4];
     for(int r=0 ; r<4 ; r++ ){
         for(int c=0 ; c<4 ; c++){
-            newshape[r][c]=shape[3-c][r];
+            newShape[r][c] = shape[3-c][r];
         }
     }
     if(canPlace(newShape,pieceRow,pieceCol)){
@@ -110,7 +291,7 @@ void rotatePiece()
 
 void hardDrop()
 {
-    while(canPlace(shape, peiceRow+1,pieceCol))
+    while(canPlace(shape, pieceRow+1, pieceCol))
     {
         pieceRow++;
     }
@@ -149,11 +330,68 @@ int getFallDelay()
     int delay =START_FALL_DELAY - (level-START_LEVEL)*FALL_STEP;
      if(delay < MIN_FALL_DELAY)
         delay = MIN_FALL_DELAY;
-    return START_FALL_DELAY;
+    return delay;
 }
+// ############################################################
+// #                       OWNER C                            #
+// ############################################################
+
+// After every lock: check from the bottom row up; a full row (all 10 cells
+// not 0) disappears, every row above moves down, the top row becomes empty.
+// Check the same row again after removing one. Count the rows cleared and
+// give points: 1 row 100, 2 rows 300, 3 rows 500, 4 rows 800.
+
+int clearLines()
+{
+    // TODO (C)
+    return 0;
+}
+
+// Esc while playing: write savegame.txt.
+// Line 1: score, lines, level   Line 2: next piece (0 to 6)
+// Lines 3 to 22: the 20 board rows, 10 numbers each separated by spaces.
+// The falling piece is not saved.
+void saveGame()
+{
+    // TODO (C)
+}
+
+// Continue: read savegame.txt back. Return false if there is no saved game.
+bool loadGame()
+{
+    // TODO (C)
+    return false;
+}
+
+// When a game ends, empty savegame.txt (open it with ofstream and close it
+// straight away).
+void clearSaveFile()
+{
+    // TODO (C)
+}
+// ############################################################
+// #                          main                            #
+// ############################################################
+
 int main()
 {
-    spawnPiece();
-    movePiece(0,-1);
-    cout<<pieceCol;
+    srand(time(0));                       // random numbers (document, 2.1)
+
+    // Window (document, 2.1)
+    sf::RenderWindow window(sf::VideoMode({520, 640}), "Tetris");
+    window.setFramerateLimit(60);         // keeps the game speed the same on every laptop
+
+    if (!loadPieces())
+{
+    std::cout << "Error: Cannot load pieces.txt";
+    return 1;
+}
+
+    while (window.isOpen())               // the game loop: input, update, draw
+    {
+        handleInput(window);
+        updateGame();
+        drawGame(window);
+    }
+    return 0;
 }
