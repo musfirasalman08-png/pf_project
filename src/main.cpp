@@ -34,7 +34,9 @@ const int LINES_PER_LEVEL = 10;           // level goes up every 10 lines
 const int MENU = 0, PLAYING = 1, GAME_OVER = 2;
 
 // Key names used in handleInput (document: "pressedKey = LEFT", "pressedKey = DROP")
-const int NO_KEY = 0, LEFT = 1, DROP = 2;
+const int NO_KEY = 0, LEFT = 1, DROP = 2,
+          RIGHT = 3, DOWN = 4, UP = 5,
+          ENTER = 6, ESCAPE = 7;
 // TODO (A): add RIGHT, DOWN, ROTATE, ENTER, ESCAPE ... for the other keys
 
 // Colours: one for every number that can be in the board (document, 2.1)
@@ -61,6 +63,8 @@ int  nextPiece = 0;       // shown in the side panel
 char shape[4][4];         // current shape (changes when it rotates)
 int  pieceRow = 0, pieceCol = 0;   // position of the 4 x 4 box on the board
 int  pressedKey = NO_KEY; // the key the player pressed
+int menuChoice = 0;
+bool noSavedGame = false;
 // TODO (B): a frame counter for the falling speed
 
 // ============================================================
@@ -106,7 +110,7 @@ void clearSaveFile();
 // If the file is missing, return false (the game must show an error message).
 bool loadPieces()
 {
-    ifstream fin("pieces.txt");
+    std::ifstream fin("pieces.txt");
     // File missing: return false so main() shows the error
     if (!fin)
         return false;
@@ -132,7 +136,7 @@ bool loadPieces()
 void resetGame()
 {
     score = 0;
-    lines = 0;
+    linesCleared = 0;
     level = 1;
     // empty the whole board
     for (int r = 0; r < 20; r++)
@@ -146,6 +150,7 @@ void resetGame()
 
 void startNewGame()
 {
+    noSavedGame = false;
     resetGame();                // fresh score, lines, level and empty board
     nextPiece = rand() % 7;     // pick the next piece randomly
     gameState = PLAYING;        // go from menu to the game
@@ -315,7 +320,7 @@ void drawSidePanel(sf::RenderWindow& window)
     text.setPosition({ 340.f, 40.f });
     window.draw(text);
 
-    text.setString("Lines: " + std::to_string(lines));
+    text.setString("Lines: " + std::to_string(linesCleared));
     text.setPosition({ 340.f, 90.f });
     window.draw(text);
 
@@ -540,7 +545,11 @@ int main()
     sf::RenderWindow window(sf::VideoMode({520, 640}), "Tetris");
     window.setFramerateLimit(60);         // keeps the game speed the same on every laptop
 
-    // TODO (A): loadPieces(); if it returns false show an error message
+    if (!loadPieces())
+{
+    std::cout << "Error: Cannot load pieces.txt";
+    return 1;
+}
 
     while (window.isOpen())               // the game loop: input, update, draw
     {
