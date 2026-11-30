@@ -20,13 +20,13 @@ const int START_LEVEL = 1;
 const int LINES_PER_LEVEL = 10;
 const int MENU = 0, PLAYING = 1, GAME_OVER = 2;
 
-// Key names used in handleInput (document: "pressedKey = LEFT", "pressedKey = DROP")
+// Key names used in handleInput 
 const int NO_KEY = 0, LEFT = 1, DROP = 2,
           RIGHT = 3, DOWN = 4, UP = 5,
           ENTER = 6, ESCAPE = 7;
 
 
-// Colours: one for every number that can be in the board (document, 2.1)
+// Colours: one for every number that can be in the board 
 sf::Color colors[8] = { sf::Color(25, 25, 45), // 0: empty cell
                         sf::Color::Cyan,       // 1: I
                         sf::Color::Yellow,     // 2: O
@@ -37,7 +37,7 @@ sf::Color colors[8] = { sf::Color(25, 25, 45), // 0: empty cell
                         sf::Color(255, 150, 0) }; // 7: L (orange)
 
 // ============================================================
-//  SHARED GAME DATA (names from the document)
+//  SHARED GAME DATA 
 // ============================================================
 char pieces[7][4][4];     // the 7 pieces from pieces.txt ('#' block, '.' empty)
 int  board[20][10];       // 0 = empty, 1 to 7 = piece number + 1
@@ -90,10 +90,8 @@ void clearSaveFile();
 // #                       OWNER A                            #
 // ############################################################
 
-// Feature 2: read pieces.txt into pieces[7][4][4].
-// Document: first line = number of pieces (7), then every piece as 4 lines of
-// 4 characters. Read the number first, then every character with fin >> ch
-// inside three nested loops: piece, row and column.
+// read pieces.txt into pieces[7][4][4].
+// First line = number of pieces (7), then every piece as 4 lines of 4 characters. Read the number first, then every character with fin >> ch inside three nested loops: piece, row and column.
 // If the file is missing, return false (the game must show an error message).
 bool loadPieces()
 {
@@ -103,7 +101,7 @@ bool loadPieces()
         return false;
     int count;
     char ch;
-    fin >> count;                 // first line: number of pieces (7)
+    fin >> count;                           // first line: number of pieces (7)
     for (int p = 0; p < count; p++)         // each piece
     {
         for (int r = 0; r < 4; r++)         // each row
@@ -116,16 +114,16 @@ bool loadPieces()
         }
     }
     fin.close();
-    return true;                  // loaded successfully
+    return true;                  // loaded 
 }
 
-// New Game: score 0, lines 0, level 1, empty board (Feature 7).
+// New Game: score 0, lines 0, level 1, empty board 
 void resetGame()
 {
     score = 0;
     linesCleared = 0;
     level = 1;
-    // empty the whole board
+    // empty entire board
     for (int r = 0; r < 20; r++)
     {
         for (int c = 0; c < 10; c++)
@@ -160,14 +158,14 @@ void continueGame()
     }
 }
 
-// A new piece does not fit at the top -> GAME OVER screen (Feature 6/7).
+// A new piece does not fit at the top -> GAME OVER screen 
 void gameOver()
 {
     gameState = GAME_OVER;      // show the GAME OVER screen
     clearSaveFile();            // empty savegame.txt so a finished game can't be continued
 }
 
-// Feature 1/3: the input step of the loop.
+// the input step of the loop.
 void handleInput(sf::RenderWindow& window)
 {
     pressedKey = NO_KEY; //clear the old key first
@@ -236,7 +234,7 @@ void handleInput(sf::RenderWindow& window)
     }
 }
 
-// Feature 1: the update step of the loop.
+//  the update step of the loop.
 void updateGame()
 {
     switch (gameState)
@@ -251,7 +249,7 @@ void updateGame()
     }
 }
 
-// Feature 2: draw the board with two nested loops, using colors[board[r][c]].
+// draw the board with two nested loops, using colors[board[r][c]].
 // Needs a visible grid and border.
 void drawBoard(sf::RenderWindow& window)
 {
@@ -289,7 +287,7 @@ void drawBoard(sf::RenderWindow& window)
     window.draw(border);
 }
 
-// Feature 6: score, lines, level and the next piece.
+//  score, lines, level and the next piece.
 void drawSidePanel(sf::RenderWindow& window)
 {
     // load the font only once, not every frame
@@ -402,10 +400,10 @@ void drawGameOver(sf::RenderWindow& window)
     window.draw(text);
 }
 
-// Feature 1: the draw step of the loop.
+// the draw step of the loop.
 void drawGame(sf::RenderWindow& window)
 {
-    // Basic SFML rendering only; Owner A will add the board, menu and other screens.
+    // Basic SFML rendering only
     window.clear(sf::Color(25, 25, 45));
     switch (gameState)
     {
@@ -554,16 +552,12 @@ int getFallDelay()
 // #                       OWNER C                            #
 // ############################################################
 
-// After every lock: check from the bottom row up; a full row (all 10 cells
-// not 0) disappears, every row above moves down, the top row becomes empty.
-// Check the same row again after removing one. Count the rows cleared and
-// give points: 1 row 100, 2 rows 300, 3 rows 500, 4 rows 800.
-    
+
 int clearLines()
 {
     int cleared = 0;
 
-    for (int r = ROWS - 1; r >= 0; r--)
+    for (int r = ROWS - 1; r >= 0; r--)     // check every row from bottom
     {
         bool full = true;
 
@@ -573,22 +567,22 @@ int clearLines()
 
         if (full)
         {
-            cleared++;
+            cleared++;  
 
             for (int i = r; i > 0; i--)
                 for (int c = 0; c < COLS; c++)
-                    board[i][c] = board[i - 1][c];
+                    board[i][c] = board[i - 1][c];  // move one row down
 
             for (int c = 0; c < COLS; c++)
                 board[0][c] = 0;
 
-            r++;
+            r++;        // to check the same moved down row again
         }
     }
 
     linesCleared += cleared;
 
-    if (cleared == 1) 
+    if (cleared == 1)    // give points: 1 row 100, 2 rows 300, 3 rows 500, 4 rows 800.
     score += POINTS_1;
     else if (cleared == 2) 
     score += POINTS_2;
@@ -600,11 +594,6 @@ int clearLines()
     return cleared;
 }
 
-
-// Esc while playing: write savegame.txt.
-// Line 1: score, lines, level   Line 2: next piece (0 to 6)
-// Lines 3 to 22: the 20 board rows, 10 numbers each separated by spaces.
-// The falling piece is not saved.
 
 void saveGame()
 {
@@ -667,7 +656,7 @@ void clearSaveFile()
 
 int main()
 {
-    srand(time(0));                       // random numbers (document, 2.1)
+    srand(time(0));                       // random numbers 
 
     // Window (document, 2.1)
     sf::RenderWindow window(sf::VideoMode({520, 640}), "Tetris");
